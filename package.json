@@ -1,6 +1,6 @@
 {
   "name": "ravioli",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "main": "dist/cjs/index.cjs.js",
   "module": "dist/esm/index.js",
   "repository": "git@github.com:flipsasser/ravioli.git",
