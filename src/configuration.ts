@@ -110,7 +110,9 @@ function cast(keyPath: string[], value: any): any {
   } else {
     return envValueForKeyPath(keyPath, () => {
       if (isArray) {
-        return (value as any[]).map((item, index) => cast(keyPath.concat([index.toString()]), item))
+        return value.map((item: any, index: number) =>
+          cast(keyPath.concat([index.toString()]), item),
+        )
       } else {
         return value
       }

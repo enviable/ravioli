@@ -1,5 +1,5 @@
 import deepmerge from "deepmerge"
-import { sync as glob } from "glob"
+import { globSync } from "fs"
 import { join } from "path"
 
 import { configuration } from "./configuration"
@@ -10,6 +10,8 @@ import { loadFile } from "./loadFile"
 // eslint-disable-next-line import/no-default-export
 export default configuration(() => {
   const splat = "{[!locales]**/*,*}.{json,yaml,yml}"
+  // fs.globSync returns directory order; files merge in order, so sort like glob v7 did
+  const glob = (pattern: string) => globSync(pattern).sort((a, b) => a.localeCompare(b))
   // Set up some defaults with a staging flag
   const production = process.env.NODE_ENV == "production"
   let config: any = {

@@ -47,6 +47,37 @@ describe("default", () => {
                 },
               ],
             },
+            reservedNames: {
+              apiVersion: "cert-manager.io/v1",
+              kind: "ClusterIssuer",
+              metadata: {
+                name: "letsencrypt",
+              },
+              spec: {
+                acme: {
+                  privateKeySecretRef: {
+                    name: "letsencrypt",
+                  },
+                  server: "https://acme-v02.api.letsencrypt.org/directory",
+                  solvers: [
+                    {
+                      http01: {
+                        ingress: {
+                          class: "nginx",
+                          podTemplate: {
+                            spec: {
+                              nodeSelector: {
+                                "kubernetes.io/os": "linux",
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            },
             secretKeyBase:
               "b097c3056fdf2dc7444172368fc94905c626e7d534fb684d3148672a67d1c706cb7f0c70354c3d1c66a3214318c523204d9903172c72daf846f5bdedfc551b52",
             staging: false,
