@@ -5,9 +5,10 @@ require "ostruct"
 
 module Ravioli
   class Configuration < OpenStruct
-    def initialize(attributes = {})
+    # Positional, not a keyword: a keyword would turn `new(thing: 1)` into keyword arguments.
+    def initialize(attributes = {}, key_path = nil)
       super({})
-      @key_path = attributes.delete(:key_path)
+      @key_path = key_path
       append(attributes)
     end
 
@@ -58,8 +59,7 @@ module Ravioli
     attr_reader :key_path
 
     def build(keys, attributes = {})
-      attributes[:key_path] = key_path_for(keys)
-      child = self.class.new(attributes)
+      child = self.class.new(attributes, key_path_for(keys))
       child.freeze if frozen?
       child
     end

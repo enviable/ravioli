@@ -17,6 +17,27 @@ RSpec.describe Ravioli::Configuration do
     end
   end
 
+  describe ".new" do
+    let(:attributes) { {key_path: "/tmp/thing", thing: 1} }
+
+    it "keeps a config key named key_path" do
+      configuration = described_class.new(attributes)
+      expect(configuration.to_h).to eq(key_path: "/tmp/thing", thing: 1)
+      expect(configuration.dig(:key_path)).to eq("/tmp/thing")
+    end
+
+    it "leaves the caller's hash alone" do
+      described_class.new(attributes)
+      expect(attributes).to eq(key_path: "/tmp/thing", thing: 1)
+    end
+
+    it "keeps a nested config key named key_path" do
+      configuration = described_class.new(thing: {key_path: "/tmp/thing"})
+      expect(configuration.thing[:key_path]).to eq("/tmp/thing")
+      expect(configuration.thing.send(:key_path)).to eq(%i[thing])
+    end
+  end
+
   describe "#append" do
     let(:configuration) { described_class.new }
 
