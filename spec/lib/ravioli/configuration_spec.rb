@@ -135,6 +135,50 @@ RSpec.describe Ravioli::Configuration do
     end
   end
 
+  describe "#freeze on nested values" do
+    let(:client) { Object.new }
+    let(:settings) { {thing: {other_thing: {third_thing: true}, name: +"name", list: [+"a", {b: +"c"}]}} }
+
+    before do
+      configuration.thing.client = client
+      configuration.thing.raw = {d: +"e"}
+      configuration.freeze
+    end
+
+    it "prevents assignment and appends on nested configurations" do
+      expect { configuration.thing.foo = :bar }.to raise_error(FrozenError)
+      expect { configuration.thing.other_thing.append(foo: :bar) }.to raise_error(FrozenError)
+    end
+
+    it "freezes strings" do
+      expect { configuration.thing.name << "!" }.to raise_error(FrozenError)
+    end
+
+    it "freezes arrays and the configurations inside them" do
+      expect { configuration.thing.list << "b" }.to raise_error(FrozenError)
+      expect { configuration.thing.list.last.c = :d }.to raise_error(FrozenError)
+    end
+
+    it "freezes assigned hashes and their values" do
+      expect { configuration.thing.raw[:e] = "f" }.to raise_error(FrozenError)
+      expect { configuration.thing.raw[:d] << "!" }.to raise_error(FrozenError)
+    end
+
+    it "leaves other objects alone" do
+      expect(configuration.thing.client).not_to be_frozen
+    end
+
+    it "still allows writes to a dup" do
+      copy = configuration.dup
+      thing = copy.thing.dup
+      thing.foo = :bar
+      copy.thing = thing
+
+      expect(copy.thing.foo).to eq(:bar)
+      expect(configuration.thing.foo).to be_nil
+    end
+  end
+
   describe "#pretty_print" do
     it "delegates to the hash table" do
       expect(configuration.pretty_inspect).to eq(settings.pretty_inspect)

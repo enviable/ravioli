@@ -46,6 +46,13 @@ module Ravioli
       dig(*keys) || yield
     end
 
+    # Freezes nested configurations, arrays, hashes and strings too. Other objects (like a client
+    # assigned during a build) are left alone, since freezing them could break them.
+    def freeze
+      table.each_value { |value| deep_freeze(value) }
+      super
+    end
+
     def pretty_print(printer = nil)
       table.pretty_print(printer)
     end
@@ -79,6 +86,14 @@ module Ravioli
             value
           end
         }
+      end
+    end
+
+    def deep_freeze(value)
+      case value
+      when Configuration, String then value.freeze
+      when Array then value.each { |item| deep_freeze(item) }.freeze
+      when Hash then value.each_value { |item| deep_freeze(item) }.freeze
       end
     end
 

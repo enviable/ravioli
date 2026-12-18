@@ -258,7 +258,7 @@ whatever:
 
 `Ravioli.build` also does a few handy things:
 
-- It freezes the configuration object so it is immutable,
+- It freezes the configuration object so it is immutable, including nested configuration, arrays, hashes and strings (other objects you assign, like an API client, are left unfrozen). To change values in a test, `dup` the configuration and stub `Rails.config` to return the copy,
 - It caches the final configuration in `Ravioli.configurations`, and
 - It sets `Ravioli.default` to the most-recently built configuration
 
