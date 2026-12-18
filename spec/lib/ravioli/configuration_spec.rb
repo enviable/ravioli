@@ -37,6 +37,29 @@ RSpec.describe Ravioli::Configuration do
     end
   end
 
+  describe "#delete" do
+    let(:configuration) { described_class.new(thing: 1, other_thing: true) }
+
+    it "removes the key and returns its value" do
+      expect(configuration.delete(:thing)).to eq(1)
+      expect(configuration.to_h).to eq(other_thing: true)
+    end
+
+    it "removes the reader method" do
+      configuration.delete(:thing)
+      expect(configuration).not_to respond_to(:thing)
+    end
+
+    it "accepts string keys" do
+      configuration.delete("thing")
+      expect(configuration.to_h).to eq(other_thing: true)
+    end
+
+    it "returns nil for a missing key" do
+      expect(configuration.delete(:missing)).to be_nil
+    end
+  end
+
   describe "#dig" do
     it "returns values it finds" do
       expect(configuration.dig(:thing, :other_thing)).to eq(build(third_thing: true))

@@ -38,7 +38,7 @@ module Ravioli
     end
 
     def delete(key)
-      table.delete(key.to_s)
+      delete_field(key.to_sym) { nil }
     end
 
     def fetch(*keys)
