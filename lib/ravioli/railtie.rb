@@ -9,6 +9,7 @@ module Ravioli
         config.add_staging_flag!
         config.auto_load_files!
         config.auto_load_credentials!
+        ActiveSupport.run_load_hooks(:ravioli, config)
       end
     end
   end

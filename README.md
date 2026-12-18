@@ -218,6 +218,21 @@ Ravioli will then check for [encrypted credentials](https://guides.rubyonrails.o
 
 This allows you to use your secure credentials stores without duplicating information; you can simply layer environment-specific values over top of a "root" `config/credentials.yml.enc` file.
 
+### 4. Runs your `:ravioli` load hooks
+
+Last, Ravioli runs any `ActiveSupport.on_load(:ravioli)` hooks against the builder, so your app can add or override values before the configuration is frozen. Inside the hook you can call anything you could call on the builder in [`Ravioli.build`](#using-raviolibuild):
+
+```ruby
+# config/application.rb, after `Bundler.require`
+ActiveSupport.on_load(:ravioli) do
+  load_file("vendor_settings.yml")
+  append(payments: {timeout: 5})
+  self.region = ENV.fetch("REGION", "local")
+end
+```
+
+`Rails.config` is built the first time anything reads it, and `config/environments/*.rb` often does. Register hooks in `config/application.rb` so they run first. A hook registered after `Rails.config` is built raises `FrozenError` instead of being silently ignored.
+
 ### All put together, it does this:
 
 ```ruby
@@ -226,6 +241,7 @@ def Rails.config
     config.add_staging_flag!
     config.auto_load_files!
     config.auto_load_credentials!
+    ActiveSupport.run_load_hooks(:ravioli, config)
   end
 end
 ```
