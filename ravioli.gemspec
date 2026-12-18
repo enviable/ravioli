@@ -28,6 +28,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.add_dependency "activesupport", ">= 7.0"
+  spec.add_dependency "ostruct"
 
   spec.add_development_dependency "guard"
   spec.add_development_dependency "guard-rspec"
